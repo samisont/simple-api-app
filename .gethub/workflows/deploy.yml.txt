@@ -1,0 +1,41 @@
+name: CI-CD Build and Deploy Pipeline
+
+# Trigger the pipeline automatically whenever code is pushed to the 'main' branch
+on:
+  push:
+    branches: [ "main" ]
+
+# Define the automated execution environments and tasks
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Set up Node.js Environment
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Run CI Automated Tests
+      run: node app.test.js
+
+  deploy-to-prod:
+    needs: build-and-test # This deployment job will ONLY run if the test job passes
+    runs-on: ubuntu-latest
+    
+    # Restrict permissions for this specific role
+    permissions:
+      contents: write
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Continuous Deployment to GitHub Pages
+      uses: JamesIves/github-pages-deploy-action@v4
+      with:
+        folder: . # Deploys the root folder containing index.html
+        branch: gh-pages # Pushes the live site to a secure hosting branch
